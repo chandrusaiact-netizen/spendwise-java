@@ -10,7 +10,7 @@
 # "signed" lets the server check that a request really came through Netlify (variable PROXY_SECRET).
 [[redirects]]
   from = "/api/*"
-  to = "https://RAILWAY-ADDRESS/api/:splat"
+  to = "https://spendwise-java-production.up.railway.app/api/:splat"
   status = 200
   force = true
   signed = "PROXY_SECRET"
