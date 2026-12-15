@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Info, Sparkles, Flame, Award, Lock, BarChart3, ArrowRight } from 'lucide-react';
+import { FileUp, Sparkles, Flame, Award, Lock, BarChart3, ArrowRight } from 'lucide-react';
 import { aiApi, dashboardApi, progressApi } from '../services/api.js';
 import { Card, EmptyState, ErrorState, ProgressBar, Skeleton } from '../components/ui.jsx';
+import SpendingReview, { InsightCards } from '../components/SpendingReview.jsx';
 import { CategoryDonut, CategoryLegend } from '../components/charts.jsx';
 import { money } from '../utils/format.js';
-
-const KIND = {
-  positive: [CheckCircle2, 'tone-pos'],
-  negative: [AlertTriangle, 'tone-neg'],
-  warning: [AlertTriangle, 'tone-warn'],
-  neutral: [Info, 'tone-info'],
-};
 
 function WeekCompare({ week }) {
   const max = Math.max(week.expenses, week.lastWeekExpenses, 1);
@@ -65,10 +59,17 @@ export default function Insights() {
           <Link to="/reports" className="btn btn-secondary">
             <BarChart3 size={16} /> Full reports
           </Link>
-          <Link to="/assistant" className="btn btn-primary">
+          <Link to="/assistant" className="btn btn-secondary">
             <Sparkles size={16} /> Ask AI
           </Link>
+          <Link to="/import" className="btn btn-primary">
+            <FileUp size={16} /> Add bank statement
+          </Link>
         </div>
+      </div>
+
+      <div style={{ marginBottom: 28 }}>
+        <SpendingReview />
       </div>
 
       {error ? (
@@ -82,20 +83,8 @@ export default function Insights() {
         </div>
       ) : (
         <div className="stack">
-          <div className="grid grid-3">
-            {insights.insights.map((ins, i) => {
-              const [I, tone] = KIND[ins.kind] || KIND.neutral;
-              return (
-                <div className="insight-card" key={i} style={{ animation: `rise .5s ${i * 0.05}s var(--ease-out) both` }}>
-                  <span className={`stat-icon ${tone}`}>
-                    <I size={18} />
-                  </span>
-                  <div className="t">{ins.title}</div>
-                  <div className="m">{ins.message}</div>
-                </div>
-              );
-            })}
-          </div>
+          <h2 style={{ fontSize: 19 }}>This month</h2>
+          <InsightCards items={insights.insights} />
 
           <div className="grid grid-main">
             <Card title="Where your money went" subtitle="This month">

@@ -151,6 +151,7 @@ export const goalsApi = {
 export const aiApi = {
   chat: (body) => unwrap(api.post('/ai/chat', body)),
   insights: () => unwrap(api.get('/ai/insights')),
+  review: (params) => unwrap(api.get('/ai/review', { params })),
 };
 
 export const receiptsApi = {

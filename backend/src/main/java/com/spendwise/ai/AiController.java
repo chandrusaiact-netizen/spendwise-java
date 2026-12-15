@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 class AiController {
     private final AiService ai;
+    private final SpendingReview reviews;
 
     record Turn(@NotNull @Pattern(regexp = "user|assistant") String role, @NotNull @Size(max = 4000) String content) {
     }
@@ -43,5 +45,10 @@ class AiController {
     @GetMapping("/insights")
     ApiResponse<AiService.Insights> insights(@AuthenticationPrincipal AuthUser me) {
         return ApiResponse.ok(ai.insights(me.id()));
+    }
+
+    @GetMapping("/review")
+    ApiResponse<SpendingReview.Review> review(@AuthenticationPrincipal AuthUser me, @RequestParam(required = false) String from, @RequestParam(required = false) String to) {
+        return ApiResponse.ok(reviews.review(me.id(), from, to));
     }
 }

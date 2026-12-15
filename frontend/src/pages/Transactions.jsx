@@ -101,7 +101,7 @@ export default function Transactions() {
             <Download size={16} /> Export CSV
           </button>
           <Link className="btn btn-secondary" to="/import">
-            <FileUp size={16} /> Import statement
+            <FileUp size={16} /> Add bank statement
           </Link>
           <button className="btn btn-secondary" onClick={() => setScanOpen(true)}>
             <ScanLine size={16} /> Scan receipt

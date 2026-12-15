@@ -56,4 +56,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
 
     @Query("select min(t.occurredAt) from Transaction t where t.userId = :userId")
     Instant firstDate(Long userId);
+
+    @Query("select max(t.occurredAt) from Transaction t where t.userId = :userId")
+    Instant lastDate(Long userId);
 }

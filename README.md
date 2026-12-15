@@ -112,6 +112,8 @@ Backend tests use an in-memory database, so your data is never touched.
 
 `/import` reads a PDF, Excel or CSV statement from a bank or Google Pay in the browser with PDF.js and SheetJS (`frontend/src/services/statement`), so the file and its password never reach the server. The server gets only the list of transactions: `POST /api/statements/check` suggests categories and finds duplicates without saving, and `POST /api/statements/import` saves the rows the user confirmed. A payment with the same UPI or bank reference is never imported twice.
 
+After saving, the page shows advice for the statement's dates from `GET /api/ai/review` (`SpendingReview.java`). The same review, for the latest 90 days with transactions, is at the top of Insights and is what the assistant uses when nothing is recorded this month.
+
 ## Security
 
 - Passwords are hashed with BCrypt. Login tokens are in HttpOnly cookies that page scripts can't read, and refresh tokens are rotated.

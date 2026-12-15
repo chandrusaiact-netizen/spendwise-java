@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, ArrowLeftRight, PiggyBank, Sparkles, CalendarClock, Target, BarChart3, LogOut, Lightbulb, UserRound,
-  Menu, PanelLeftClose, PanelLeftOpen, Moon, Sun, Mic,
+  Menu, PanelLeftClose, PanelLeftOpen, Moon, Sun, Mic, FileUp,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -18,13 +18,14 @@ const NAV = [
   { to: '/goals', label: 'Goals', icon: Target },
   { to: '/insights', label: 'Insights', icon: Lightbulb },
 ];
+const STATEMENT = { to: '/import', label: 'Bank statement', icon: FileUp };
 const PLAN = [
   { to: '/budgets', label: 'Budgets', icon: PiggyBank },
   { to: '/subscriptions', label: 'Subscriptions', icon: CalendarClock },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
 ];
 const BOTTOM = [...NAV, { to: '/settings', label: 'Profile', icon: UserRound }];
-const TITLES = [...NAV, ...PLAN, { to: '/import', label: 'Import statement' }, { to: '/assistant', label: 'AI Assistant' }, { to: '/settings', label: 'Profile' }];
+const TITLES = [...NAV, ...PLAN, STATEMENT, { to: '/assistant', label: 'AI Assistant' }, { to: '/settings', label: 'Profile' }];
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
@@ -73,6 +74,7 @@ export default function AppLayout() {
           </Link>
           <nav className="nav">
             {NAV.map(link)}
+            {link(STATEMENT)}
             <NavLink to="/assistant" className="ai-link" title={collapsed ? 'Ask SpendWise AI' : undefined}>
               <Sparkles size={19} />
               <span className="nav-label">Ask SpendWise AI</span>

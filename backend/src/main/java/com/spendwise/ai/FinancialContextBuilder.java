@@ -4,6 +4,7 @@ import com.spendwise.ai.FinancialContext.BudgetLine;
 import com.spendwise.ai.FinancialContext.Expense;
 import com.spendwise.ai.FinancialContext.GoalLine;
 import com.spendwise.ai.FinancialContext.Month;
+import com.spendwise.ai.FinancialContext.Period;
 import com.spendwise.ai.FinancialContext.Share;
 import com.spendwise.ai.FinancialContext.Subscriptions;
 import com.spendwise.ai.FinancialContext.Week;
@@ -34,6 +35,7 @@ public class FinancialContextBuilder {
     private final TransactionRepository transactions;
     private final SavingsGoalRepository goals;
     private final UserRepository users;
+    private final SpendingReview reviews;
     private final AppTime time;
 
     @Transactional(readOnly = true)
@@ -63,7 +65,15 @@ public class FinancialContextBuilder {
                 user.getMonthlySavingsTarget() == null ? null : Money.d(user.getMonthlySavingsTarget()),
                 goals.findByUserIdOrderByCreatedAtDescIdDesc(userId).stream().map(this::line).toList(),
                 transactions.largestExpenses(userId, last30.start(), last30.end(), Limit.of(5)).stream()
-                        .map(t -> new Expense(t.getTitle(), Money.d(t.getAmount()), t.getCategory(), time.dateOf(t.getOccurredAt()).toString())).toList());
+                        .map(t -> new Expense(t.getTitle(), Money.d(t.getAmount()), t.getCategory(), time.dateOf(t.getOccurredAt()).toString())).toList(),
+                latest(userId));
+    }
+
+    private Period latest(Long userId) {
+        SpendingReview.Review r = reviews.review(userId, null, null);
+        return r.from() == null ? null : new Period(r.from(), r.to(), r.totals(),
+                r.categories().stream().map(c -> new Share(c.category(), c.total(), c.percentage())).toList(),
+                r.advice().stream().map(a -> a.title() + ". " + a.message()).toList());
     }
 
     private List<Share> shares(Long userId, DateRange r) {

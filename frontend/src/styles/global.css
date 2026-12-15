@@ -2845,3 +2845,31 @@ button {
     padding: 12px 14px;
   }
 }
+.statement-cta .mi {
+  background: var(--brand-grad);
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .statement-cta {
+    flex-wrap: wrap;
+  }
+  .statement-cta > div {
+    flex: 1 1 60% !important;
+  }
+  .statement-cta .btn {
+    width: 100%;
+  }
+}
+.review-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .review-totals .overview-tile {
+    padding: 14px 12px;
+  }
+  .review-totals .v {
+    font-size: 17px;
+  }
+}

@@ -4,6 +4,7 @@ import com.spendwise.ai.FinancialContext.BudgetLine;
 import com.spendwise.ai.FinancialContext.Expense;
 import com.spendwise.ai.FinancialContext.GoalLine;
 import com.spendwise.ai.FinancialContext.Month;
+import com.spendwise.ai.FinancialContext.Period;
 import com.spendwise.ai.FinancialContext.Share;
 import com.spendwise.common.AppTime;
 import com.spendwise.report.FinanceService;
@@ -148,6 +149,12 @@ public class LocalAdvisor {
         Month tm = ctx.thisMonth();
         List<Share> categories = ctx.expenseByCategoryThisMonth();
 
+        boolean recent = ctx.last30Days().transactionCount() > 0 && asks(q, "30|last month|week|biggest|largest|most expensive");
+        if (tm.transactionCount() == 0 && !recent && ctx.latestRecordedPeriod() != null
+                && asks(q, "spend|spent|expense|categor|summary|overview|save|saving|reduce|cut|lower|income|earn|advice|insight|statement") && !asks(q, "goal|afford|buy|budget")) {
+            return latestPeriod(ctx.latestRecordedPeriod());
+        }
+
         if (asks(q, "biggest|largest|highest expense|top expenses|most expensive") && !q.contains("categor")) {
             List<Expense> list = ctx.largestExpensesLast30Days();
             if (list.isEmpty()) return "You have no expenses in the last 30 days.";
@@ -225,6 +232,14 @@ public class LocalAdvisor {
 
         return "I can answer questions about your spending, income, savings, budgets, goals and affordability. Try \"How much did I spend this month?\" or \"Where am I spending too much?\"."
                 + "\n\nQuick snapshot (actual): this month " + format(tm.totalIncome()) + " in, " + format(tm.totalExpense()) + " out.";
+    }
+
+    /** Nothing is recorded this month, so answer from the latest statement instead of saying zero. */
+    private String latestPeriod(Period p) {
+        String top = p.expenseByCategory().stream().limit(3).map(c -> c.category() + " (" + format(c.total()) + ")").collect(Collectors.joining(", "));
+        return "Nothing is recorded this month yet, so this covers **" + nice(p.from()) + " to " + nice(p.to()) + "** (actual):\n- Income: " + format(p.totals().totalIncome())
+                + "\n- Expenses: " + format(p.totals().totalExpense()) + "\n- Net savings: " + format(p.totals().netSavings()) + (top.isEmpty() ? "" : "\n- Top spending: " + top)
+                + (p.advice().isEmpty() ? "" : "\n\n**What to do:**\n" + p.advice().stream().limit(3).map(a -> "- " + a).collect(Collectors.joining("\n")));
     }
 
     private static String savingsForecast(FinancialContext ctx) {

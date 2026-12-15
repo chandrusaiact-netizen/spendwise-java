@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, FileUp, Lock, RotateCcw, ShieldCheck } from 'lucide-react';
 import { Button, Field, Loading } from '../components/ui.jsx';
+import SpendingReview from '../components/SpendingReview.jsx';
 import { parseError, statementsApi } from '../services/api.js';
 import { ACCEPT, FORMATS, MAX_FILE_MB, readStatement } from '../services/statement/index.js';
 import { useCategories } from '../context/CategoriesContext.jsx';
@@ -98,7 +99,8 @@ export default function ImportStatement() {
     setError('');
     try {
       const { data } = await statementsApi.save(chosen.map(payload));
-      setResult(data);
+      const dates = chosen.map((r) => r.date).sort();
+      setResult({ ...data, from: dates[0], to: dates.at(-1) });
       setStep('done');
       window.dispatchEvent(new Event('data:changed'));
     } catch (err) {
@@ -112,8 +114,8 @@ export default function ImportStatement() {
     <>
       <div className="page-header">
         <div>
-          <h1>Import statement</h1>
-          <p>Bring in your money in and out from your bank{FORMATS.includes('PDF') ? ' or Google Pay' : ''}.</p>
+          <h1>Bank statement</h1>
+          <p>Add your bank{FORMATS.includes('PDF') ? ' or Google Pay' : ''} statement and get advice from your own money in and out.</p>
         </div>
         {step === 'review' && (
           <div className="page-actions">
@@ -263,16 +265,19 @@ export default function ImportStatement() {
       )}
 
       {step === 'done' && (
+        <div className="stack" style={{ gap: 24 }}>
         <div className="card card-body">
           <div className="empty">
             <div className="icon"><CheckCircle2 size={22} /></div>
             <h4>{result.imported} transaction{result.imported === 1 ? '' : 's'} saved</h4>
-            <p>{result.skipped > 0 ? `${result.skipped} already saved, so skipped. ` : ''}They now count in your dashboard, budgets and reports.</p>
+            <p>{result.skipped > 0 ? `${result.skipped} already saved, so skipped. ` : ''}Your advice is below. You can always find it on the Insights page.</p>
             <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
-              <Link className="btn btn-primary" to="/transactions">See transactions</Link>
-              <button className="btn btn-secondary" onClick={reset}>Import another</button>
+              <Link className="btn btn-secondary" to="/transactions">See transactions</Link>
+              <button className="btn btn-secondary" onClick={reset}>Add another statement</button>
             </div>
           </div>
+        </div>
+        <SpendingReview from={result.from} to={result.to} />
         </div>
       )}
     </>

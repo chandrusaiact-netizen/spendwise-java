@@ -26,7 +26,12 @@ public record FinancialContext(
         Totals lastWeek,
         Double monthlySavingsTarget,
         List<GoalLine> savingsGoals,
-        List<Expense> largestExpensesLast30Days) {
+        List<Expense> largestExpensesLast30Days,
+        Period latestRecordedPeriod) {
+
+    /** The latest 90 days with transactions. It may be older than this month, for example after importing an old statement. */
+    public record Period(String from, String to, Totals totals, List<Share> expenseByCategory, List<String> advice) {
+    }
 
     public record Month(String label, int dayOfMonth, int daysInMonth, double totalIncome, double totalExpense, double netSavings, double savingsRate, long transactionCount) {
         double elapsed() {

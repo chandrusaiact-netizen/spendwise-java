@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDownLeft, ArrowUpRight, PiggyBank, Plus, ScanLine, Sparkles, BarChart3, Flame, Target, Wallet, ArrowRight,
-  Trophy, CalendarClock, TrendingUp, TrendingDown, Coins,
+  Trophy, CalendarClock, FileUp, TrendingUp, TrendingDown, Coins,
 } from 'lucide-react';
 import { dashboardApi, goalsApi, progressApi } from '../services/api.js';
 import { Card, EmptyState, ErrorState, ProgressBar, Skeleton } from '../components/ui.jsx';
@@ -261,6 +261,17 @@ export default function Dashboard() {
           <Hero p={progress} />
           <QuickActions onIncome={() => setTxInitial({ type: 'income' })} onExpense={() => setTxInitial({ type: 'expense' })} onScan={() => setScanOpen(true)} />
 
+          <div className="motivation statement-cta">
+            <span className="mi">
+              <FileUp size={22} />
+            </span>
+            <div style={{ flex: 1 }}>
+              <div className="mt">Get advice from your bank statement</div>
+              <div className="muted" style={{ fontSize: 13 }}>Add the file from your bank or Google Pay. SpendWise fills in your money in and out, then shows what to cut.</div>
+            </div>
+            <Link to="/import" className="btn btn-primary">Add bank statement</Link>
+          </div>
+
           {progress && (
             <div className="motivation">
               <span className="mi">
@@ -281,7 +292,7 @@ export default function Dashboard() {
               <EmptyState
                 icon={Wallet}
                 title="Your savings story starts here"
-                message="Add your income and a few expenses (or scan a receipt). Everything on this screen is calculated from what you record."
+                message="Add your bank statement above, or enter your income and a few expenses. Everything on this screen is calculated from what you record."
                 action={
                   <button className="btn btn-primary" onClick={() => setTxInitial({ type: 'income' })}>
                     <Plus size={16} /> Add your first income
