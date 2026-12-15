@@ -12,3 +12,6 @@ frontend/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Netlify link for this computer
+.netlify/
