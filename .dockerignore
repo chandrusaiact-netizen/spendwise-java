@@ -1,0 +1,8 @@
+**/.env
+**/.env.*
+.git
+.mysql
+frontend
+scripts
+backend/target
+backend/uploads

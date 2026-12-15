@@ -1,0 +1,14 @@
+# secrets and local data
+.env
+.env.*
+!.env.example
+/.mysql/
+backend/uploads/
+
+# builds
+backend/target/
+node_modules/
+frontend/dist/
+.DS_Store
+.idea/
+.vscode/

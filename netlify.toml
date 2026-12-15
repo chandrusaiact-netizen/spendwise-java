@@ -1,0 +1,29 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# /api goes through Netlify to the Java server, so login cookies stay on the site's own address.
+# "signed" lets the server check that a request really came through Netlify (variable PROXY_SECRET).
+[[redirects]]
+  from = "/api/*"
+  to = "https://RAILWAY-ADDRESS/api/:splat"
+  status = 200
+  force = true
+  signed = "PROXY_SECRET"
+
+# React Router handles every other address.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
