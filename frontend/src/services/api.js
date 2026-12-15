@@ -167,6 +167,11 @@ export const receiptsApi = {
   remove: (id) => unwrap(api.delete(`/receipts/${id}`)),
 };
 
+export const statementsApi = {
+  check: (rows) => unwrap(api.post('/statements/check', { rows })),
+  save: (rows) => unwrap(api.post('/statements/import', { rows })),
+};
+
 export const reportsApi = {
   summary: (params) => unwrap(api.get('/reports/summary', { params })),
   monthly: (params) => unwrap(api.get('/reports/monthly', { params })),

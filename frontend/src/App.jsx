@@ -11,6 +11,7 @@ import NotFound from './pages/NotFound.jsx';
 const Onboarding = lazy(() => import('./pages/Onboarding.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const Transactions = lazy(() => import('./pages/Transactions.jsx'));
+const ImportStatement = lazy(() => import('./pages/ImportStatement.jsx'));
 const Budgets = lazy(() => import('./pages/Budgets.jsx'));
 const Assistant = lazy(() => import('./pages/Assistant.jsx'));
 const Subscriptions = lazy(() => import('./pages/Subscriptions.jsx'));
@@ -39,6 +40,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/transactions" element={<Transactions />} />
+          <Route path="/import" element={<ImportStatement />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/subscriptions" element={<Subscriptions />} />

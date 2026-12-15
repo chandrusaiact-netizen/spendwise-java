@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Plus, Search, Pencil, Trash2, ScanLine, Download, Paperclip, ArrowLeftRight, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { FileUp, Plus, Search, Pencil, Trash2, ScanLine, Download, Paperclip, ArrowLeftRight, X } from 'lucide-react';
 import { fetchImageUrl, parseError, reportsApi, transactionsApi } from '../services/api.js';
 import { useAsync, useDebounce } from '../hooks/useAsync.js';
 import { ConfirmDialog, EmptyState, ErrorState, Loading, Modal, Pagination } from '../components/ui.jsx';
@@ -99,6 +100,9 @@ export default function Transactions() {
           <button className="btn btn-secondary" onClick={exportCsv}>
             <Download size={16} /> Export CSV
           </button>
+          <Link className="btn btn-secondary" to="/import">
+            <FileUp size={16} /> Import statement
+          </Link>
           <button className="btn btn-secondary" onClick={() => setScanOpen(true)}>
             <ScanLine size={16} /> Scan receipt
           </button>

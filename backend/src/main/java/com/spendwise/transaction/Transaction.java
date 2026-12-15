@@ -25,4 +25,5 @@ public class Transaction extends Audited {
     private String receiptUrl;
     private String attachmentFile;
     private Long receiptScanId;
+    private String bankRef;
 }

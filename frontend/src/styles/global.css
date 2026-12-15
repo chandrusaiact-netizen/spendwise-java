@@ -2784,3 +2784,64 @@ button {
     font-size: 20px;
   }
 }
+
+/* Import statement */
+.import-row {
+  display: grid;
+  grid-template-columns: 20px 148px minmax(160px, 1fr) 168px 124px 132px;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+}
+.import-row > input[type='checkbox'] {
+  margin-top: 13px;
+}
+.import-row.off .input,
+.import-row.off .select {
+  opacity: 0.5;
+}
+.import-row .field-hint,
+.import-row .field-error {
+  display: block;
+  margin-top: 4px;
+}
+.import-save {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 92px 14px 20px; /* clear of the voice button */
+}
+@media (max-width: 1100px) {
+  .import-row {
+    grid-template-columns: 20px 1fr 1fr;
+  }
+  .import-row .name {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .import-row .date,
+  .import-row .way {
+    grid-column: 2;
+  }
+  .import-row .cat,
+  .import-row .amt {
+    grid-column: 3;
+  }
+}
+@media (max-width: 860px) {
+  .import-save {
+    bottom: 84px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-left: 14px;
+  }
+  .import-row {
+    padding: 12px 14px;
+  }
+}

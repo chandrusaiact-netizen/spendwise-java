@@ -108,6 +108,10 @@ cd frontend && npm test
 
 Backend tests use an in-memory database, so your data is never touched.
 
+## Importing statements
+
+`/import` reads a PDF, Excel or CSV statement from a bank or Google Pay in the browser with PDF.js and SheetJS (`frontend/src/services/statement`), so the file and its password never reach the server. The server gets only the list of transactions: `POST /api/statements/check` suggests categories and finds duplicates without saving, and `POST /api/statements/import` saves the rows the user confirmed. A payment with the same UPI or bank reference is never imported twice.
+
 ## Security
 
 - Passwords are hashed with BCrypt. Login tokens are in HttpOnly cookies that page scripts can't read, and refresh tokens are rotated.

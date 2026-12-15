@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,6 +46,13 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
 
     @Query("select t from Transaction t where t.userId = :userId and t.type = 'expense' and t.occurredAt >= :start and t.occurredAt < :end order by t.amount desc, t.id desc")
     List<Transaction> largestExpenses(Long userId, Instant start, Instant end, Limit limit);
+
+    @Query("select t from Transaction t where t.userId = :userId and t.occurredAt >= :start and t.occurredAt < :end order by t.occurredAt, t.id")
+    List<Transaction> between(Long userId, Instant start, Instant end);
+
+    /** Oldest first, so the latest choice wins when these are put in a map. */
+    @Query("select t from Transaction t where t.userId = :userId and lower(t.title) in :titles order by t.id")
+    List<Transaction> withTitles(Long userId, Collection<String> titles);
 
     @Query("select min(t.occurredAt) from Transaction t where t.userId = :userId")
     Instant firstDate(Long userId);

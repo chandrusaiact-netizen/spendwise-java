@@ -24,7 +24,7 @@ const PLAN = [
   { to: '/reports', label: 'Reports', icon: BarChart3 },
 ];
 const BOTTOM = [...NAV, { to: '/settings', label: 'Profile', icon: UserRound }];
-const TITLES = [...NAV, ...PLAN, { to: '/assistant', label: 'AI Assistant' }, { to: '/settings', label: 'Profile' }];
+const TITLES = [...NAV, ...PLAN, { to: '/import', label: 'Import statement' }, { to: '/assistant', label: 'AI Assistant' }, { to: '/settings', label: 'Profile' }];
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
