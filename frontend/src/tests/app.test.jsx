@@ -99,6 +99,26 @@ describe('routing and auth', () => {
     Object.assign(authState, { status: 'anonymous', user: null });
   });
 
+  it('returns people to the page they asked for after login', async () => {
+    const { GuestRoute } = await import('../components/ProtectedRoute.jsx');
+    Object.assign(authState, { status: 'authenticated', user: { name: 'A', onboardingCompleted: true } });
+    const open = (state) => render(
+      <MemoryRouter initialEntries={[{ pathname: '/login', state }]}>
+        <Routes>
+          <Route element={<GuestRoute />}><Route path="/login" element={<div>Login page</div>} /></Route>
+          <Route path="/reports" element={<div>Reports page</div>} />
+          <Route path="/dashboard" element={<div>Dashboard page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const a = open({ from: { pathname: '/reports' } });
+    expect(screen.getByText('Reports page')).toBeInTheDocument();
+    a.unmount();
+    open(null);
+    expect(screen.getByText('Dashboard page')).toBeInTheDocument();
+    Object.assign(authState, { status: 'anonymous', user: null });
+  });
+
   it('shows validation errors on the login form without calling the API', async () => {
     const { default: Login } = await import('../pages/Login.jsx');
     render(<MemoryRouter><Login /></MemoryRouter>);

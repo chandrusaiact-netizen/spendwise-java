@@ -40,10 +40,12 @@ export function ProtectedRoute() {
   return <Outlet />;
 }
 
+/** After logging in, people return to the page they first asked for. */
 export function GuestRoute() {
   const { status } = useAuth();
+  const location = useLocation();
   if (status === 'loading') return <BootScreen />;
-  if (status === 'authenticated') return <Navigate to="/dashboard" replace />;
+  if (status === 'authenticated') return <Navigate to={location.state?.from?.pathname || '/dashboard'} replace />;
   return <Outlet />;
 }
 
