@@ -39,6 +39,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
         boolean allowed = hit("api:" + ip, QUARTER) <= 600
                 && !(post && path.equals("/api/ai/chat") && hit("ai:" + who, HOUR) > 40)
+                && !(post && path.startsWith("/api/live/in/") && hit("live:" + ip, HOUR) > 120)
                 && !(post && (path.equals("/api/receipts/scan") || path.endsWith("/receipt")) && hit("upload:" + who, HOUR) > 30);
         // Only failed attempts count here, so normal use never locks anyone out.
         boolean auth = AUTH_PATHS.contains(path);

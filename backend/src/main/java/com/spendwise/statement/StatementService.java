@@ -3,6 +3,7 @@ package com.spendwise.statement;
 import com.spendwise.common.AppTime;
 import com.spendwise.common.Money;
 import com.spendwise.notification.AlertService;
+import com.spendwise.report.UpcomingService;
 import com.spendwise.statement.StatementRequests.Row;
 import com.spendwise.transaction.Transaction;
 import com.spendwise.transaction.TransactionRepository;
@@ -32,6 +33,7 @@ class StatementService {
 
     private final TransactionRepository transactions;
     private final AlertService alerts;
+    private final UpcomingService upcoming;
     private final AppTime time;
 
     record Match(String kind, String title, Instant date) {
@@ -77,6 +79,13 @@ class StatementService {
             out.add(new Checked(category, found[i]));
         }
         return out;
+    }
+
+    /** The category used last time for this name, or a guess from its words. */
+    @Transactional(readOnly = true)
+    public String suggest(Long userId, String type, String title, String text) {
+        return transactions.withTitles(userId, Set.of(lower(title))).stream().filter(t -> type.equals(t.getType())).reduce((x, y) -> y)
+                .map(Transaction::getCategory).orElseGet(() -> CategoryGuess.of(type, text));
     }
 
     /** Each saved transaction can explain only one line, so two equal payments on one day stay two payments. */
@@ -127,6 +136,7 @@ class StatementService {
             if (r.reference() != null) known.add(t);
         }
         transactions.saveAllAndFlush(added);
+        added.stream().sorted(Comparator.comparing(Transaction::getOccurredAt)).forEach(t -> upcoming.settle(userId, t));
 
         // One budget check per category and month, not one per line.
         Set<String> checked = new HashSet<>();

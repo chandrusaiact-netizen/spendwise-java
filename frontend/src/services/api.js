@@ -122,6 +122,7 @@ export const dashboardApi = {
   summary: (params) => unwrap(api.get('/dashboard/summary', { params })),
   charts: (params) => unwrap(api.get('/dashboard/charts', { params })),
   recent: (params) => unwrap(api.get('/dashboard/recent-transactions', { params })),
+  upcoming: (params) => unwrap(api.get('/dashboard/upcoming', { params })),
 };
 
 export const budgetsApi = {
@@ -171,6 +172,12 @@ export const receiptsApi = {
 export const statementsApi = {
   check: (rows) => unwrap(api.post('/statements/check', { rows })),
   save: (rows) => unwrap(api.post('/statements/import', { rows })),
+};
+
+export const liveApi = {
+  status: () => unwrap(api.get('/live')),
+  connect: () => unwrap(api.post('/live/link')),
+  disconnect: () => unwrap(api.delete('/live/link')),
 };
 
 export const reportsApi = {

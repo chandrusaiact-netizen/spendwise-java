@@ -22,6 +22,7 @@ import java.util.List;
 class DashboardController {
     private final FinanceService finance;
     private final TransactionRepository transactions;
+    private final UpcomingService upcoming;
     private final AppTime time;
 
     record Charts(List<FinanceService.Bucket> trend, String granularity, List<FinanceService.CategoryTotal> expenseCategories,
@@ -48,5 +49,10 @@ class DashboardController {
                                              @RequestParam(defaultValue = "6") int limit) {
         DateRange r = time.resolve(period, from, to);
         return ApiResponse.ok(transactions.recent(me.id(), r.start(), r.end(), Limit.of(Math.clamp(limit, 1, 20))).stream().map(TransactionDto::of).toList());
+    }
+
+    @GetMapping("/upcoming")
+    ApiResponse<UpcomingService.Upcoming> upcoming(@AuthenticationPrincipal AuthUser me, @RequestParam(defaultValue = "30") int days) {
+        return ApiResponse.ok(upcoming.upcoming(me.id(), Math.clamp(days, 1, 90)));
     }
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, CheckCircle2, FileUp, Info } from 'lucide-react';
 import { aiApi, parseError } from '../services/api.js';
+import { useOnLive } from '../context/LiveContext.jsx';
 import { Card, EmptyState, ErrorState, Skeleton } from './ui.jsx';
 import { CategoryLegend } from './charts.jsx';
 import { formatDate, money } from '../utils/format.js';
@@ -62,6 +63,8 @@ export default function SpendingReview({ from, to }) {
       live = false;
     };
   }, [from, to, attempt]);
+
+  useOnLive(() => aiApi.review({ from, to }).then(({ data }) => setState({ review: data }), () => {}));
 
   const { loading, error, review: r } = state;
   if (loading) return <Skeleton h={220} style={{ borderRadius: 20 }} />;

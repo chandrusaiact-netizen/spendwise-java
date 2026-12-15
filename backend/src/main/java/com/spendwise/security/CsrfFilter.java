@@ -23,7 +23,8 @@ public class CsrfFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
-        if (!SAFE.contains(req.getMethod())) {
+        // The phone link carries its own secret and ignores cookies, so another site gains nothing by calling it.
+        if (!SAFE.contains(req.getMethod()) && !req.getRequestURI().startsWith("/api/live/in/")) {
             String cookie = AuthCookies.read(req, AuthCookies.CSRF);
             String header = req.getHeader("X-CSRF-Token");
             if (cookie == null || header == null

@@ -12,6 +12,7 @@ import { CategoryIcon } from '../utils/categories.jsx';
 import { formatDate, money, signedMoney } from '../utils/format.js';
 
 export { downloadBlob } from '../utils/download.js';
+import { useOnLive } from '../context/LiveContext.jsx';
 import { downloadBlob } from '../utils/download.js';
 
 const dayLabel = (d) => {
@@ -58,6 +59,7 @@ export default function Transactions() {
 
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value, page: 1, ...(k === 'type' ? { category: '' } : {}) }));
   const activeFilters = filters.search || filters.type || filters.category || filters.from || filters.to;
+  useOnLive(reload);
   const changed = () => {
     reload();
     window.dispatchEvent(new Event('data:changed'));

@@ -2,10 +2,11 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, ArrowLeftRight, PiggyBank, Sparkles, CalendarClock, Target, BarChart3, LogOut, Lightbulb, UserRound,
-  Menu, PanelLeftClose, PanelLeftOpen, Moon, Sun, Mic, FileUp,
+  Menu, PanelLeftClose, PanelLeftOpen, Moon, Sun, Mic, FileUp, Radio,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { LiveProvider } from '../context/LiveContext.jsx';
 import { CategoriesProvider } from '../context/CategoriesContext.jsx';
 import NotificationBell from '../components/NotificationBell.jsx';
 import Logo from '../components/Logo.jsx';
@@ -19,13 +20,14 @@ const NAV = [
   { to: '/insights', label: 'Insights', icon: Lightbulb },
 ];
 const STATEMENT = { to: '/import', label: 'Bank statement', icon: FileUp };
+const LIVE = { to: '/live', label: 'Live updates', icon: Radio };
 const PLAN = [
   { to: '/budgets', label: 'Budgets', icon: PiggyBank },
   { to: '/subscriptions', label: 'Subscriptions', icon: CalendarClock },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
 ];
 const BOTTOM = [...NAV, { to: '/settings', label: 'Profile', icon: UserRound }];
-const TITLES = [...NAV, ...PLAN, STATEMENT, { to: '/assistant', label: 'AI Assistant' }, { to: '/settings', label: 'Profile' }];
+const TITLES = [...NAV, ...PLAN, STATEMENT, LIVE, { to: '/assistant', label: 'AI Assistant' }, { to: '/settings', label: 'Profile' }];
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
@@ -66,6 +68,7 @@ export default function AppLayout() {
   );
 
   return (
+    <LiveProvider>
     <CategoriesProvider>
       <div className="app-shell">
         <aside className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'open' : ''}`} aria-label="Main navigation">
@@ -75,6 +78,7 @@ export default function AppLayout() {
           <nav className="nav">
             {NAV.map(link)}
             {link(STATEMENT)}
+            {link(LIVE)}
             <NavLink to="/assistant" className="ai-link" title={collapsed ? 'Ask SpendWise AI' : undefined}>
               <Sparkles size={19} />
               <span className="nav-label">Ask SpendWise AI</span>
@@ -135,5 +139,6 @@ export default function AppLayout() {
         </nav>
       </div>
     </CategoriesProvider>
+    </LiveProvider>
   );
 }

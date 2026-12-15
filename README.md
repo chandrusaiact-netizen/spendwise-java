@@ -114,6 +114,12 @@ Backend tests use an in-memory database, so your data is never touched.
 
 After saving, the page shows advice for the statement's dates from `GET /api/ai/review` (`SpendingReview.java`). The same review, for the latest 90 days with transactions, is at the top of Insights and is what the assistant uses when nothing is recorded this month.
 
+## Live updates and upcoming payments
+
+A website can't read SMS, so the user's iPhone passes bank messages on. `/live` creates a private link (`POST /api/live/link`); an automation in the Shortcuts app posts each matching SMS to it (`POST /api/live/in/{secret}`). `BankAlert.java` reads completed debits and credits and ignores OTPs, requests, future and failed payments. The link can only add payments, can be replaced or turned off at any time, and only its hash is stored. Message text is never stored. Open pages check for new payments every 15 seconds.
+
+`GET /api/dashboard/upcoming` lists subscriptions due soon plus monthly payments found in past transactions (`UpcomingService.java`). A bank payment that matches a subscription moves its due date on.
+
 ## Security
 
 - Passwords are hashed with BCrypt. Login tokens are in HttpOnly cookies that page scripts can't read, and refresh tokens are rotated.

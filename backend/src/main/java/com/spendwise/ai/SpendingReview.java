@@ -8,6 +8,7 @@ import com.spendwise.common.Money;
 import com.spendwise.report.FinanceService;
 import com.spendwise.report.FinanceService.CategoryTotal;
 import com.spendwise.report.FinanceService.Totals;
+import com.spendwise.report.UpcomingService;
 import com.spendwise.transaction.Transaction;
 import com.spendwise.transaction.TransactionRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -115,7 +115,7 @@ public class SpendingReview {
         Map<String, List<Transaction>> shops = new LinkedHashMap<>(byPayee);
         shops.values().removeIf(l -> !matching(l, CASH).isEmpty() || !matching(l, CHARGES).isEmpty());
 
-        List<List<Transaction>> monthly = shops.values().stream().filter(l -> !"Rent".equals(l.getLast().getCategory()) && looksMonthly(l)).toList();
+        List<List<Transaction>> monthly = shops.values().stream().filter(l -> !"Rent".equals(l.getLast().getCategory()) && UpcomingService.looksMonthly(l, time)).toList();
         if (!monthly.isEmpty()) {
             String names = monthly.stream().limit(3).map(l -> l.getLast().getTitle() + " (" + format(Money.d(l.getLast().getAmount())) + ")").collect(Collectors.joining(", "));
             double each = monthly.stream().mapToDouble(l -> Money.d(l.getLast().getAmount())).sum();
@@ -151,19 +151,5 @@ public class SpendingReview {
                     format(sum(unsorted)) + " is still under Other Expenses. Choose a category for these and the advice gets more accurate. SpendWise remembers your choice for next time."));
         }
         return out;
-    }
-
-    /** Once a month, in at least two months, for nearly the same amount. */
-    private boolean looksMonthly(List<Transaction> l) {
-        if (l.size() < 2) return false;
-        Set<YearMonth> months = l.stream().map(x -> YearMonth.from(time.dateOf(x.getOccurredAt()))).collect(Collectors.toSet());
-        double min = l.stream().mapToDouble(x -> Money.d(x.getAmount())).min().orElse(0);
-        double max = l.stream().mapToDouble(x -> Money.d(x.getAmount())).max().orElse(0);
-        if (months.size() != l.size() || max > min * 1.1) return false;
-        for (int i = 1; i < l.size(); i++) {
-            int gap = time.daysBetween(l.get(i - 1).getOccurredAt(), l.get(i).getOccurredAt());
-            if (gap < 25 || gap > 36) return false;
-        }
-        return true;
     }
 }

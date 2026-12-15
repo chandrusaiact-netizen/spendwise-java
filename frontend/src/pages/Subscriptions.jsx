@@ -4,6 +4,8 @@ import { parseError, subscriptionsApi } from '../services/api.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { Button, Card, ConfirmDialog, EmptyState, ErrorState, Field, Loading, Modal } from '../components/ui.jsx';
 import { useCategories } from '../context/CategoriesContext.jsx';
+import { useOnLive } from '../context/LiveContext.jsx';
+import UpcomingPayments from '../components/UpcomingPayments.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { CategoryIcon } from '../utils/categories.jsx';
 import { formatDate, money, toInputDate } from '../utils/format.js';
@@ -17,6 +19,7 @@ export default function Subscriptions() {
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(null);
   const toast = useToast();
+  useOnLive(reload);
   const changed = () => { reload(); window.dispatchEvent(new Event('data:changed')); };
 
   async function run(id, fn, msg) {
@@ -56,6 +59,8 @@ export default function Subscriptions() {
             <div className="card stat-card"><span className="stat-label">Yearly cost</span><div className="stat-value num">{money(meta?.yearlyTotal)}</div></div>
             <div className="card stat-card"><span className="stat-label">Active subscriptions</span><div className="stat-value num">{meta?.activeCount ?? 0}</div><span className="stat-foot">{meta?.upcoming?.length || 0} due in the next 30 days</span></div>
           </div>
+
+          <UpcomingPayments foundOnly onChanged={changed} />
 
           <div className="card">
             {!items.length ? (

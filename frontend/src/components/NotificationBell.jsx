@@ -40,9 +40,11 @@ export default function NotificationBell() {
     const t = setInterval(load, 60000);
     const onChange = () => load();
     window.addEventListener('data:changed', onChange);
+    window.addEventListener('data:live', onChange);
     return () => {
       clearInterval(t);
       window.removeEventListener('data:changed', onChange);
+      window.removeEventListener('data:live', onChange);
     };
   }, [load]);
 

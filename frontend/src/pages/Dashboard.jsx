@@ -2,17 +2,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDownLeft, ArrowUpRight, PiggyBank, Plus, ScanLine, Sparkles, BarChart3, Flame, Target, Wallet, ArrowRight,
-  Trophy, CalendarClock, FileUp, TrendingUp, TrendingDown, Coins,
+  Trophy, CalendarClock, FileUp, Radio, TrendingUp, TrendingDown, Coins,
 } from 'lucide-react';
 import { dashboardApi, goalsApi, progressApi } from '../services/api.js';
 import { Card, EmptyState, ErrorState, ProgressBar, Skeleton } from '../components/ui.jsx';
 import PeriodFilter, { periodParams } from '../components/PeriodFilter.jsx';
 import TransactionForm from '../components/TransactionForm.jsx';
+import UpcomingPayments from '../components/UpcomingPayments.jsx';
 import ReceiptScanner from '../components/ReceiptScanner.jsx';
 import { IncomeExpenseChart } from '../components/charts.jsx';
 import { AnimatedMoney, ProgressRing } from '../components/motion.jsx';
 import { CategoryIcon } from '../utils/categories.jsx';
 import { formatDate, money, pct, signedMoney } from '../utils/format.js';
+import { useLive, useOnLive } from '../context/LiveContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function greeting() {
@@ -194,6 +196,7 @@ function OverviewTile({ label, icon: Icon, tone, value, change, invert, loading 
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { status: live } = useLive();
   const [period, setPeriod] = useState({ period: 'month' });
   const [data, setData] = useState({});
   const [loading, setLoading] = useState(true);
@@ -203,9 +206,9 @@ export default function Dashboard() {
   const [txInitial, setTxInitial] = useState(null);
   const [scanOpen, setScanOpen] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (quiet) => {
     if (period.period === 'custom' && (!period.from || !period.to)) return;
-    setLoading(true);
+    if (quiet !== true) setLoading(true);
     setError('');
     try {
       const p = periodParams(period);
@@ -230,6 +233,11 @@ export default function Dashboard() {
   useEffect(() => {
     loadProgress();
   }, [loadProgress]);
+
+  useOnLive(() => {
+    load(true);
+    loadProgress();
+  });
 
   const refreshAll = () => {
     load();
@@ -286,6 +294,22 @@ export default function Dashboard() {
               </div>
             </div>
           )}
+
+          {live && (
+            <Link to="/live" className="live-strip">
+              <Radio size={16} className={live.lastReceivedAt ? 'pos' : 'muted'} />
+              <span>
+                {live.lastReceivedAt
+                  ? `Live updates on · ${live.lastPayment ? `Last: ${live.lastPayment}` : 'No payments yet'}`
+                  : live.connected
+                    ? 'Live updates: waiting for the first message from your iPhone'
+                    : 'Want payments to appear as soon as you pay? Turn on live updates'}
+              </span>
+              <ArrowRight size={15} className="muted" />
+            </Link>
+          )}
+
+          {!empty && <UpcomingPayments />}
 
           {empty ? (
             <Card>
