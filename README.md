@@ -13,6 +13,12 @@ The same SpendWise app and pages as the MERN version, on a Java and SQL stack.
 React page → /api (Vite proxy) → Spring controller → service → JPA repository → MySQL
 ```
 
+## Presentation and video
+
+- [Presentation slides (PowerPoint)](presentation/SpendWise-Presentation.pptx)
+- [30-second video](presentation/SpendWise-Video.mp4)
+- [Live website](https://spendwise-chandrusai.netlify.app)
+
 ## Run it
 
 You need Java 21 or newer, Node.js 20 or newer, and MySQL installed (`brew install openjdk@21 mysql`).
