@@ -4,7 +4,7 @@ import wordmark from '../assets/brand/wordmark.svg';
 
 /**
  * The approved SpendWise artwork from Illustrator (Asset 1.svg): white wallet icon,
- * white "spend" (outlined from Thonburi) and black script "wise". It is designed for
+ * white "spend" (outlined from Thonburi) and yellow (#ffcc2a) script "wise". It is designed for
  * the red brand background, so on light/dark surfaces it sits on a red gradient tile.
  */
 
